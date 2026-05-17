@@ -183,8 +183,11 @@ extern int XGetWindowProperty(Display *display, Window w, Atom property, long of
         *val = get_active_window_pid();
         printf("Will return pid: %d\n", *val);
         *prop = (char*)val;
+        XFree(propname);
+        return Success;
     }
     if(!strstr(propname, "NAME")) {
+        XFree(propname);
         return real_XGetWindowProperty(display, w, property, offset, length, delete, req_type, actual_type, actual_fmt, nitems, bytes_after, prop);
     }
     XFree(propname);
@@ -211,6 +214,10 @@ Bool (*real_XScreenSaverQueryExtension)(Display *dpy, int *event_base_return, in
 extern Bool XScreenSaverQueryExtension(Display *dpy, int *event_base_return, int *error_base_return) {
     if(!real_XScreenSaverQueryExtension) {
         real_XScreenSaverQueryExtension = dlsym(RTLD_NEXT, "XScreenSaverQueryExtension");
+    }
+    if(!real_XScreenSaverQueryExtension) {
+        printf("XSSQE: XScreenSaverQueryExtension not found via RTLD_NEXT, returning False\n");
+        return False;
     }
     printf("XSSQE: %p %p=%d %p=%d\n", dpy, event_base_return, *event_base_return, error_base_return, *error_base_return);
     Bool res = real_XScreenSaverQueryExtension(dpy, event_base_return, error_base_return);
