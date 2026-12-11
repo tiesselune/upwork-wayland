@@ -3,7 +3,7 @@ Upwork-wayland
 
 This project allows Upwork Screenshots to work under Wayland by replacing its GDK API calls.
 
-It requires the [`flameshot` tool](https://flameshot.org/) tool to be installed and on path, and works on Gnome 49+ under wayland, but it can be configured to use another tool in the `upwork.sh` file; just change the `UPWORK_SCREENSHOT_COMMAND` env variable.
+It works on Gnome 49+ and KDE Plasma under wayland. On start, `upwork.sh` uses the first of `flameshot`, `spectacle`, `grim` and `gnome-screenshot` that takes a test screenshot, and doesn't start Upwork if none does. To use another tool, set the `UPWORK_SCREENSHOT_COMMAND` env variable; the output file path is appended to it.
 
 Original code (Thank you so much BTW, this is a life-saver) by [@MarSoft](https://github.com/MarSoft).
 
@@ -17,4 +17,4 @@ Dependencies
  - `gdk-pixbuf`
  - `libx11`
  - `pkg-config`
- - [`flameshot` tool](https://flameshot.org/) somewhere in `PATH`
+ - a screenshot tool in `PATH`: [`flameshot`](https://flameshot.org/), `spectacle`, `grim` or `gnome-screenshot`
