@@ -17,7 +17,29 @@ fi
 # This can be edited with your favourite tool as long
 # as the very next argument of the command is the file path to be written to.
 # example : `flameshot full -p <path>` would be `flameshot full -p`
-export UPWORK_SCREENSHOT_COMMAND="flameshot full -p"
+# If not set, the first command below that takes a test screenshot is used.
+try_screenshot() {
+    command -v "${1%% *}" >/dev/null || return 1
+    local file magic
+    file=$(mktemp -u -p "${XDG_RUNTIME_DIR:-/tmp}" --suffix=.png) || return 1
+    # run it the same way the .so does: through the user's shell
+    timeout 10 "${SHELL:-/bin/sh}" -c "exec $1 $file" >/dev/null 2>&1 &&
+        LC_ALL=C read -r -N 4 magic < "$file"
+    rm -f "$file"
+    # the file must be a PNG image
+    [ "$magic" = $'\x89PNG' ]
+}
+if [ -z "$UPWORK_SCREENSHOT_COMMAND" ]; then
+    for command in "flameshot full -p" "spectacle -b -n -f -o" "grim" "gnome-screenshot -f"; do
+        try_screenshot "$command" && export UPWORK_SCREENSHOT_COMMAND=$command && break
+    done
+    if [ -z "$UPWORK_SCREENSHOT_COMMAND" ]; then
+        message="Upwork was not started: none of flameshot, spectacle, grim or gnome-screenshot could take a screenshot. Install one, or set UPWORK_SCREENSHOT_COMMAND."
+        echo "$message" >&2
+        notify-send -u critical "Upwork (Wayland)" "$message" 2>/dev/null
+        exit 1
+    fi
+fi
 
 # override session type detection
 export XDG_SESSION_TYPE=x11
